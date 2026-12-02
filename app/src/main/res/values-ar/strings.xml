@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nova VPN</string>
+
+    <string name="status_disconnected">غير متصل</string>
+    <string name="status_discovering">بندور على السيرفرات…</string>
+    <string name="status_testing">بنختبر السيرفر…</string>
+    <string name="status_connecting">بنوصل…</string>
+    <string name="status_verifying">بنتحقق من الاتصال…</string>
+    <string name="status_connected">متصل</string>
+    <string name="status_disconnecting">بنفصل…</string>
+    <string name="status_failed">فشل الاتصال</string>
+
+    <string name="connect">اتصال</string>
+    <string name="disconnect">فصل</string>
+    <string name="cancel">إلغاء</string>
+    <string name="save">حفظ</string>
+    <string name="delete">حذف</string>
+    <string name="test">اختبار</string>
+    <string name="refresh">تحديث</string>
+    <string name="search_country">ابحث عن دولة</string>
+    <string name="choose_country">اختار الدولة</string>
+
+    <string name="nav_home">VPN</string>
+    <string name="nav_countries">الدول</string>
+    <string name="nav_import">استيراد</string>
+    <string name="nav_proxy">بروكسي</string>
+    <string name="nav_ipinfo">معلومات IP</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="nav_about">عن التطبيق</string>
+
+    <string name="routing_mode">نطاق التوجيه</string>
+    <string name="routing_browser_only">المتصفح بس (VPN لكل تطبيق)</string>
+    <string name="routing_device_wide">الجهاز كله</string>
+    <string name="browser_package">اسم حزمة المتصفح</string>
+    <string name="browser_package_hint">org.cromite.cromite</string>
+
+    <string name="vpn_gate_disclosure_title">عن سيرفرات VPN Gate</string>
+    <string name="vpn_gate_disclosure">السيرفرات المجانية جاية من VPN Gate، شبكة تطوعية تابعة لجامعة تسوكوبا في اليابان كمشروع بحثي. VPN Gate بيحتفظ بسجلات الاتصال لأكتر من 3 شهور، وسيرفرات المتطوعين بتحتفظ بسجلات ترويسة الحزم لأكتر من أسبوعين، وممكن السجلات تتسلم للسلطات بطلب قانوني. السيرفرات بتظهر وتختفي في أي وقت والسرعات متغيرة. Nova مش بيدّعي إن السيرفرات دي بدون سجلات ولا إنها بتخليك مجهول.</string>
+
+    <string name="openvpn_pending_title">محرك OpenVPN</string>
+    <string name="openvpn_pending">سيرفرات VPN Gate بتستخدم OpenVPN. محرك OpenVPN (ics-openvpn) جاي في النسخة 0.2. النسخة دي (0.1) بتوصل فعلاً بإعدادات WireGuard الخاصة بيك من تبويب استيراد. مفيش أي حاجة هنا بتمثل اتصال وهمي.</string>
+
+    <string name="import_title">استيراد إعداد WireGuard</string>
+    <string name="import_file">اختار ملف .conf</string>
+    <string name="import_paste_hint">أو الصق نص الإعداد هنا</string>
+    <string name="import_name">اسم الملف الشخصي</string>
+    <string name="import_country">الدولة (للعرض فقط)</string>
+    <string name="import_invalid">ده مش شكل إعداد WireGuard صحيح: محتاج قسم [Interface] فيه PrivateKey وقسم [Peer] فيه PublicKey.</string>
+    <string name="import_save_connect">حفظ واتصال</string>
+    <string name="import_wireguard_note">VPN Gate مش بيوفر WireGuard. استورد إعدادات WireGuard بس من مزودين مصرّحلك تستخدمهم أو من سيرفرك الخاص.</string>
+
+    <string name="proxy_note">الملفات دي بتدير بروكسيات HTTP/HTTPS/SOCKS5 لاتصال المتصفح. البروكسي العادي مش بيشفر ترافيكك زي الـ VPN: مشغل البروكسي وشبكتك يقدروا يشوفوا فين بتتصل. عشان تشغل متصفح Nova من خلال بروكسي، ظبطه في متصفح Nova من الإعدادات ← Proxy (صفحة البروكسي المدمجة في Cromite)، وساعتها المتصفح بس هو اللي هيستخدمه.</string>
+    <string name="proxy_add">إضافة بروكسي</string>
+    <string name="proxy_name">الاسم</string>
+    <string name="proxy_host">المضيف</string>
+    <string name="proxy_port">البورت</string>
+    <string name="proxy_username">اسم المستخدم (اختياري)</string>
+    <string name="proxy_password">كلمة السر (اختياري)</string>
+    <string name="proxy_protocol">البروتوكول</string>
+    <string name="proxy_test_ok">متاح خلال %1$d مللي ثانية</string>
+    <string name="proxy_test_fail">مش متاح: %1$s</string>
+    <string name="proxy_none">لسه مفيش بروكسيات محفوظة. Nova مش بيجمع قوائم بروكسي عامة غير موثوقة؛ ضيف بروكسيات مصرّحلك باستخدامها.</string>
+
+    <string name="ipinfo_title">معلومات الاتصال</string>
+    <string name="ipinfo_ip">الـ IP العام</string>
+    <string name="ipinfo_country">الدولة</string>
+    <string name="ipinfo_city">المدينة</string>
+    <string name="ipinfo_org">الشبكة / مزود الخدمة</string>
+    <string name="ipinfo_note">الفحص بيتم عبر ipinfo.io. طلب واحد لكل ضغطة؛ مفيش حاجة بتتبعت في الخلفية. تغيير دولة الـ IP مش بيغير موقع الـ GPS.</string>
+    <string name="ipinfo_error">مقدرناش نقرا معلومات الـ IP: %1$s</string>
+
+    <string name="servers_empty">مفيش قائمة سيرفرات لسه. التحديث محتاج إنترنت. القائمة بتتجاب لايف من vpngate.net.</string>
+    <string name="servers_error">مقدرناش نحمّل قائمة السيرفرات: %1$s</string>
+    <string name="servers_col_speed">السرعة</string>
+    <string name="servers_col_ping">البينج</string>
+    <string name="servers_col_sessions">الجلسات</string>
+    <string name="servers_col_uptime">مدة التشغيل</string>
+
+    <string name="notification_channel">اتصال VPN</string>
+    <string name="notification_disconnect">فصل</string>
+    <string name="notification_open">فتح</string>
+
+    <string name="vpn_permission_needed">أندرويد هيطلب موافقتك على اتصال الـ VPN مرة واحدة. Nova أبداً مش بيشغل VPN من غير موافقتك.</string>
+    <string name="always_on_title">VPN دائم التشغيل</string>
+    <string name="always_on_text">لمفتاح إيقاف على مستوى النظام، افتح إعدادات أندرويد وفعّل "VPN دائم التشغيل" و"حظر الاتصالات بدون VPN" لتطبيق Nova.</string>
+    <string name="always_on_open">فتح إعدادات VPN في أندرويد</string>
+
+    <string name="about_title">عن Nova</string>
+    <string name="about_text">Nova مشروع من Tsuki Studio. التطبيق ده هو وحدة Nova VPN، وجاري دمجها في متصفح Nova (مشتق من Cromite/Chromium). مبني على مكتبة WireGuard الرسمية لأندرويد (Apache-2.0)، وOpenVPN for Android / ics-openvpn (GPL-2.0، من النسخة 0.2)، ودليل سيرفرات VPN Gate العام (جامعة تسوكوبا). متصفح Nova نفسه GPL-3.0 كمشتق من Cromite. Nova مش تابع ولا مدعوم من مشاريع Cromite أو Chromium أو WireGuard أو OpenVPN أو VPN Gate.</string>
+    <string name="version">الإصدار</string>
+
+    <string name="duration_format">%1$d س %2$d د</string>
+    <string name="selected_server">المختار: %1$s (%2$s)</string>
+</resources>

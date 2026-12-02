@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Nova mark: an original crescent + star burst -->
+    <path
+        android:fillColor="#7C9EFF"
+        android:pathData="M66,30 A26,26 0 1,0 66,78 A21,21 0 1,1 66,30 Z" />
+    <path
+        android:fillColor="#E8EEFF"
+        android:pathData="M74,40 l2.2,5.8 5.8,2.2 -5.8,2.2 -2.2,5.8 -2.2,-5.8 -5.8,-2.2 5.8,-2.2 z" />
+</vector>
