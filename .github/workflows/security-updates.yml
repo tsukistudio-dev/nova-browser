@@ -40,9 +40,5 @@ jobs:
           else
             sev="Minor/nightly build bump — likely security fixes."
           fi
-          gh issue create --title "$title" --body "Pinned: \`$pinned\` in app/build.gradle.kts
-Latest on Mozilla Maven: \`$latest\`
-
-$sev
-
-Steps: bump the version in app/build.gradle.kts, let CI build, verify the release APK, then close this issue. See docs/SECURITY-UPDATES.md."
+          body=$(printf 'Pinned: `%s` in app/build.gradle.kts\nLatest on Mozilla Maven: `%s`\n\n%s\n\nSteps: bump the version in app/build.gradle.kts, let CI build, verify the release APK, then close this issue. See docs/SECURITY-UPDATES.md.' "$pinned" "$latest" "$sev")
+          gh issue create --title "$title" --body "$body"
