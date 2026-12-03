@@ -64,6 +64,13 @@ fun formatSpeed(bps: Long): String =
 
 fun formatPing(ms: Long): String = if (ms < 0) "?" else "$ms ms"
 
+fun formatBytes(b: Long): String = when {
+    b >= 1_000_000_000L -> String.format(Locale.US, "%.2f GB", b / 1_000_000_000.0)
+    b >= 1_000_000L -> String.format(Locale.US, "%.1f MB", b / 1_000_000.0)
+    b >= 1_000L -> String.format(Locale.US, "%.1f KB", b / 1_000.0)
+    else -> "$b B"
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
@@ -123,6 +130,12 @@ fun HomeScreen(
                         "${stringResource(R.string.ipinfo_ip)}: ${info.ip}" +
                             (info.country?.let { " ($it)" } ?: ""),
                         style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+                if (conn.bytesIn > 0 || conn.bytesOut > 0) {
+                    Text(
+                        stringResource(R.string.stats_format, formatBytes(conn.bytesIn), formatBytes(conn.bytesOut)),
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
                 if (conn.connectedAtEpochMs > 0) {

@@ -33,5 +33,6 @@ class NovaApp : Application() {
             )
         }
         NovaOpenVpnBridge.init(this)
+        dev.tsukistudio.nova.vpn.ConnectionManager.initOpenVpnBridge(this)
     }
 }

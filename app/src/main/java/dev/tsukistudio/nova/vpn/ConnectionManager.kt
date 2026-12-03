@@ -34,6 +34,9 @@ object ConnectionManager {
 
     fun snapshot(): ConnectionSnapshot = _state.value
 
+    /** Called from NovaApp so OpenVPN state flows even after our process restarts. */
+    fun initOpenVpnBridge(context: Context) = registerOpenVpnBridge(context)
+
     /** Bridges ics-openvpn VpnStatus callbacks into our state machine (app process). */
     private fun registerOpenVpnBridge(context: Context) {
         if (openVpnBridgeRegistered) return
@@ -119,6 +122,12 @@ object ConnectionManager {
             }
             try {
                 val config = String(android.util.Base64.decode(ovpnConfigBase64, android.util.Base64.DEFAULT), Charsets.UTF_8)
+                val proto = if (Regex("^proto\\s+tcp", RegexOption.MULTILINE).containsMatchIn(config)) {
+                    VpnProtocol.OPENVPN_TCP
+                } else {
+                    VpnProtocol.OPENVPN_UDP
+                }
+                update(appContext) { it.copy(protocol = proto) }
                 OpenVpnEngine.connect(appContext, config, label)
                 db.events().insert(
                     ConnectionEventEntity(

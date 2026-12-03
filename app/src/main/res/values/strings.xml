@@ -144,4 +144,5 @@
     <string name="reader_mode">Reader mode</string>
     <string name="reader_unavailable">Reader mode is not available on this page.</string>
     <string name="servers_connect">Connect</string>
+    <string name="stats_format">Down: %1$s - Up: %2$s</string>
 </resources>
