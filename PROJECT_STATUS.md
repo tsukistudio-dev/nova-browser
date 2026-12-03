@@ -1,20 +1,26 @@
 # Nova Browser — Project Status
 
-Last updated: 2026-12-03 (build 0.1.0 milestone)
+Last updated: 2026-12-03 (build 0.2.0 in CI)
 
 ## Product definition (owner: Mostafa Amin, 2026-12-03)
 
-A **single** Android application named **Nova Browser**, developed under **Tsuki Studio**:
-Cromite (Chromium) as the browser engine, with VPN and proxy integrated directly into
-the browser UI, including a toolbar VPN button (connect/disconnect, country and server
-selection, fastest-server, VPN/proxy mode switch, current public IP, browser-only or
-device-wide protection). No separate VPN app in the final product.
+A **single** Android application named **Nova Browser**, developed under **Tsuki Studio**,
+with VPN and proxy integrated directly into the browser UI, including a toolbar VPN
+button (connect/disconnect, country and server selection, VPN/proxy mode switch,
+current public IP, browser-only or device-wide protection). No separate VPN app in
+the final product.
+
+**Engine (owner-approved 2026-12-03):** precompiled **GeckoView** from Mozilla's
+Maven repository + Mozilla Android Components. The earlier Cromite/Chromium plan was
+retired after measuring that no free environment can compile Chromium
+(KNOWN_LIMITATIONS.md). The owner approved the engine change only — all original
+functionality, quality, privacy and customization requirements stand.
 
 ## Current phase
 
-**Phase 3/4 milestone: the VPN module as a standalone app (temporary, approved by the
-owner as a development milestone only).** It is NOT the finished product and is not
-described as such anywhere (owner requirement #6 and #19).
+**0.2.0: single-app GeckoView build in CI.** The VPN module milestone (0.1.0,
+released) is integrated unchanged into the Nova Browser app; the standalone build
+remains published as a milestone artifact only.
 
 Done in this milestone (real, working code):
 

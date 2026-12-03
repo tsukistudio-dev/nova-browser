@@ -1,5 +1,26 @@
 # Known limitations — Nova project
 
+## 0. Engine note (2026-12-03, supersedes section 1 for the product)
+
+The owner approved replacing the Chromium/Cromite base with **precompiled
+GeckoView**. Section 1's Chromium-build measurements remain true and are kept as
+the record of why; they no longer block the product, because GeckoView is a
+precompiled dependency. New engine-specific limits:
+
+- **No first-class proxy API in GeckoView** (Mozilla bug 1525486, open since
+  2019; geckoview issue #206 open): no programmatic per-app proxy or prefs API
+  exists. In-browser proxy is implemented via a bundled WebExtension using the
+  `browser.proxy` API (Android-supported per MDN compat data); device
+  verification pending. Verified routing paths remain the VPN layer (WireGuard,
+  per-app or device-wide).
+- File pickers, color inputs and date/time inputs from web pages are dismissed
+  in 0.2.0 (custom pickers planned); JavaScript alert/confirm/prompt, HTTP auth
+  and single-choice select are handled natively.
+- GeckoView 160+ AARs are compiled against Android API 37, which forces AGP 9.x
+  and the android-37.1 platform in CI. This pins our minimum toolchain.
+
+# Known limitations — Nova project
+
 ## 1. The final single-app Nova Browser cannot be built in this environment
 
 **Verified facts (2026-12-03):**
