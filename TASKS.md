@@ -21,8 +21,15 @@
 ## Next (ordered)
 - [ ] 0.2.1: ABI splits + AAB for release (universal debug APK is 560 MB;
       owner requirement #13 needs small per-ABI artifacts).
-- [ ] 0.4.0: ics-openvpn engine for VPN Gate OpenVPN servers; QR import;
-      fastest-server selection; connection stats; session restore.
+- [ ] 0.4.0 (in progress): ics-openvpn engine embedded as library fork
+      (tsukistudio-dev/ics-openvpn, branch nova-lib, v0.7.69 base, OpenVPN2
+      only, skeleton sourceset, no swig/flavors/signing). VPN Gate server list
+      now connects for real (consent -> parse .ovpn -> OpenVPNService).
+      State + byte counts bridged into ConnectionManager. Fastest-server
+      button existed since 0.1. Native build verified by CI only (no local
+      NDK). Remaining: QR import (deferred, needs camera+barcode deps),
+      session restore hardening, stats surfaced in UI, TCP profile label
+      (currently reports UDP), device testing.
 - [ ] 0.5.0: device test matrix (owner requirement #19): website compatibility,
       JS-heavy sites, video, downloads, tabs, private mode, extensions, VPN,
       proxy, IP/country change, browser-only vs device-wide routing, failure
