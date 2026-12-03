@@ -21,11 +21,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      # GeckoView 160+ is compiled against API 37 (Android 17). The stable
-      # sdkmanager channel only carries the minor-version platform (android-37.1),
-      # which AGP 9.5 resolves for compileSdk 37.
-      - name: Install Android SDK platform 37
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --channel=1 "platforms;android-37.1" "build-tools;37.0.0"
+      # GeckoView 160+ is compiled against API 37.2 (Android 17 minor SDK).
+      # compileSdk { release(37) { minorApiLevel = 2 } } resolves to this platform.
+      - name: Install Android SDK platform 37.2
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --channel=2 "platforms;android-37.2" "build-tools;37.0.0"
 
       - name: Build APKs
         run: ./gradlew :app:assembleDebug :app:assembleRelease --stacktrace
