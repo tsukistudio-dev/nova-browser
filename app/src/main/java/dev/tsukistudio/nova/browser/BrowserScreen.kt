@@ -6,6 +6,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Button
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,6 +58,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import dev.tsukistudio.nova.MainViewModel
 import dev.tsukistudio.nova.R
 import dev.tsukistudio.nova.data.ConnectionStatus
+import dev.tsukistudio.nova.vpn.ConnectionManager
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
 
@@ -99,7 +104,7 @@ fun BrowserScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         if (tab?.fullscreen != true && toolbarOnTop) {
-            BrowserToolbar(vm, vpnConnected = vpnState.status == ConnectionStatus.CONNECTED, onOpenVpn, onSettings, onAbout, onExtensions, onBookmarks, onHistory)
+            BrowserToolbar(vm, vpnState, onOpenVpn, onSettings, onAbout, onExtensions, onBookmarks, onHistory)
             if (tab?.loading == true) {
                 LinearProgressIndicator(progress = { (tab?.progress ?: 0) / 100f }, modifier = Modifier.fillMaxWidth())
             }
@@ -121,6 +126,30 @@ fun BrowserScreen(
                 }
             }
             PromptDialogs(tab)
+            val ksContext = androidx.compose.ui.platform.LocalContext.current
+            if (vpnState.killSwitchEngaged) {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(32.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(Icons.Default.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(48.dp))
+                        Spacer(Modifier.height(16.dp))
+                        Text(stringResource(R.string.kill_switch_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(8.dp))
+                        Text(stringResource(R.string.kill_switch_text), style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(24.dp))
+                        Button(onClick = { ConnectionManager.reconnectLast(ksContext) }) {
+                            Text(stringResource(R.string.kill_switch_reconnect))
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        TextButton(onClick = { ConnectionManager.dismissKillSwitch(ksContext) }) {
+                            Text(stringResource(R.string.kill_switch_browse_unprotected), color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+            }
         }
         if (vm.showFindBar && tab != null) {
             FindBar(vm)
@@ -129,7 +158,7 @@ fun BrowserScreen(
             if (tab?.loading == true) {
                 LinearProgressIndicator(progress = { (tab?.progress ?: 0) / 100f }, modifier = Modifier.fillMaxWidth())
             }
-            BrowserToolbar(vm, vpnConnected = vpnState.status == ConnectionStatus.CONNECTED, onOpenVpn, onSettings, onAbout, onExtensions, onBookmarks, onHistory)
+            BrowserToolbar(vm, vpnState, onOpenVpn, onSettings, onAbout, onExtensions, onBookmarks, onHistory)
         }
     }
 
@@ -151,7 +180,7 @@ fun BrowserScreen(
 @Composable
 private fun BrowserToolbar(
     vm: BrowserViewModel,
-    vpnConnected: Boolean,
+    vpnState: dev.tsukistudio.nova.data.ConnectionSnapshot,
     onOpenVpn: () -> Unit,
     onSettings: () -> Unit,
     onAbout: () -> Unit,
@@ -205,12 +234,25 @@ private fun BrowserToolbar(
                     focus.clearFocus()
                 })
             )
-            // VPN shortcut: shield-ish lock icon, tinted while the tunnel is up.
-            IconButton(onClick = onOpenVpn) {
-                Icon(
-                    Icons.Default.Lock,
-                    contentDescription = stringResource(R.string.vpn_button),
-                    tint = if (vpnConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+            // VPN state pill: glanceable protected/connecting/off state.
+            val (pillText, pillColor) = when (vpnState.status) {
+                ConnectionStatus.CONNECTED -> stringResource(R.string.vpn_pill_on, vpnState.country.ifBlank { vpnState.label }) to MaterialTheme.colorScheme.primary
+                ConnectionStatus.CONNECTING, ConnectionStatus.VERIFYING, ConnectionStatus.AUTHENTICATING, ConnectionStatus.RECONNECTING ->
+                    stringResource(R.string.vpn_pill_connecting) to MaterialTheme.colorScheme.tertiary
+                else -> stringResource(R.string.vpn_pill_off) to MaterialTheme.colorScheme.onSurfaceVariant
+            }
+            Surface(
+                onClick = onOpenVpn,
+                shape = RoundedCornerShape(16.dp),
+                color = pillColor.copy(alpha = 0.15f)
+            ) {
+                Text(
+                    pillText,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = pillColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             TextButton(onClick = { vm.showTabTray = true }) {

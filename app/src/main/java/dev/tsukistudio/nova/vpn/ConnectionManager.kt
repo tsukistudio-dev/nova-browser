@@ -32,6 +32,42 @@ object ConnectionManager {
     private var engine: WgEngine? = null
     private var openVpnBridgeRegistered = false
 
+    /** Last successful connect request, for kill-switch "Reconnect". Process-local. */
+    private data class LastConnect(
+        val protocol: VpnProtocol,
+        val label: String,
+        val country: String,
+        val wgConfText: String?,
+        val ovpnConfigBase64: String?,
+        val mode: RoutingMode
+    )
+    private var lastConnect: LastConnect? = null
+
+    private fun engageKillSwitchIfEnabled(context: Context) {
+        val appContext = context.applicationContext
+        scope.launch {
+            val on = Settings(appContext).killSwitch.first()
+            if (on) {
+                update(appContext) { it.copy(killSwitchEngaged = true) }
+            }
+        }
+    }
+
+    /** User chose "browse unprotected": lift the block. Stays lifted until next connect. */
+    fun dismissKillSwitch(context: Context) {
+        update(context.applicationContext) { it.copy(killSwitchEngaged = false) }
+    }
+
+    /** Replay the last connect after a drop (kill-switch interstitial button). */
+    fun reconnectLast(context: Context) {
+        val lc = lastConnect ?: return
+        update(context.applicationContext) { it.copy(killSwitchEngaged = false) }
+        when (lc.protocol) {
+            VpnProtocol.WIREGUARD -> lc.wgConfText?.let { connectWireGuard(context, lc.label, lc.country, it, lc.mode) }
+            else -> lc.ovpnConfigBase64?.let { connectOpenVpn(context, lc.label, lc.country, it, lc.mode) }
+        }
+    }
+
     fun snapshot(): ConnectionSnapshot = _state.value
 
     /** Called from NovaApp so OpenVPN state flows even after our process restarts. */
@@ -68,6 +104,9 @@ object ConnectionManager {
                     de.blinkt.openvpn.core.ConnectionStatus.UNKNOWN_LEVEL -> {
                         val cur = _state.value
                         if (cur.protocol == VpnProtocol.OPENVPN_UDP || cur.protocol == VpnProtocol.OPENVPN_TCP) {
+                            if (cur.status == ConnectionStatus.CONNECTED || cur.status == ConnectionStatus.VERIFYING) {
+                                engageKillSwitchIfEnabled(appContext)
+                            }
                             update(appContext) {
                                 it.copy(
                                     status = if (cur.status == ConnectionStatus.CONNECTING || cur.status == ConnectionStatus.VERIFYING) ConnectionStatus.FAILED else ConnectionStatus.DISCONNECTED,
@@ -117,9 +156,11 @@ object ConnectionManager {
                     mode = mode,
                     error = null,
                     bytesIn = 0L,
-                    bytesOut = 0L
+                    bytesOut = 0L,
+                    killSwitchEngaged = false
                 )
             }
+            lastConnect = LastConnect(VpnProtocol.OPENVPN_UDP, label, country, null, ovpnConfigBase64, mode)
             try {
                 val config = String(android.util.Base64.decode(ovpnConfigBase64, android.util.Base64.DEFAULT), Charsets.UTF_8)
                 val proto = if (Regex("^proto\\s+tcp", RegexOption.MULTILINE).containsMatchIn(config)) {
@@ -173,6 +214,8 @@ object ConnectionManager {
             }
             Tunnel.State.DOWN -> {
                 val wasFailure = _state.value.status == ConnectionStatus.CONNECTING
+                val wasUp = _state.value.status == ConnectionStatus.CONNECTED || _state.value.status == ConnectionStatus.VERIFYING
+                if (wasUp) engageKillSwitchIfEnabled(context)
                 update(context) {
                     it.copy(
                         status = if (wasFailure) ConnectionStatus.FAILED else ConnectionStatus.DISCONNECTED,
@@ -206,9 +249,11 @@ object ConnectionManager {
                     country = country,
                     protocol = VpnProtocol.WIREGUARD,
                     mode = mode,
-                    error = null
+                    error = null,
+                    killSwitchEngaged = false
                 )
             }
+            lastConnect = LastConnect(VpnProtocol.WIREGUARD, label, country, confText, null, mode)
             val startedAt = System.currentTimeMillis()
             try {
                 val allowedApps = when (mode) {
@@ -275,7 +320,8 @@ object ConnectionManager {
                 it.copy(
                     status = ConnectionStatus.DISCONNECTED,
                     connectedAtEpochMs = 0L,
-                    ipInfo = null
+                    ipInfo = null,
+                    killSwitchEngaged = false
                 )
             }
         }

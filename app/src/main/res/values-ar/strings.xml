@@ -145,4 +145,13 @@
     <string name="reader_unavailable">وضع القراءة مش متاح للصفحة دي.</string>
     <string name="servers_connect">اتصل</string>
     <string name="stats_format">التنزيل: %1$s - الرفع: %2$s</string>
+    <string name="vpn_pill_on">VPN • %1$s</string>
+    <string name="vpn_pill_connecting">VPN…</string>
+    <string name="vpn_pill_off">VPN مقفول</string>
+    <string name="kill_switch_title">الـ VPN فصل</string>
+    <string name="kill_switch_text">اتصال الـ VPN قطع فجأة. التصفح متوقف عشان عنوان IP الحقيقي بتاعك مايتسربش.</string>
+    <string name="kill_switch_reconnect">إعادة الاتصال</string>
+    <string name="kill_switch_browse_unprotected">تصفح من غير حماية</string>
+    <string name="kill_switch_setting">مفتاح الإيقاف</string>
+    <string name="kill_switch_setting_desc">وقف التصفح كله لو الـ VPN فصل فجأة</string>
 </resources>

@@ -29,6 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -68,6 +69,7 @@ fun ImportScreen(
     val mode by vm.routingMode.collectAsStateWithLifecycle()
     val browserPkg by vm.browserPackage.collectAsStateWithLifecycle()
     val theme by vm.theme.collectAsStateWithLifecycle()
+    val killSwitch by vm.killSwitch.collectAsStateWithLifecycle()
     val toolbarPos by vm.toolbarPosition.collectAsStateWithLifecycle()
 
     val filePicker = rememberLauncherForActivityResult(
@@ -355,6 +357,7 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
     val mode by vm.routingMode.collectAsStateWithLifecycle()
     val browserPkg by vm.browserPackage.collectAsStateWithLifecycle()
     val theme by vm.theme.collectAsStateWithLifecycle()
+    val killSwitch by vm.killSwitch.collectAsStateWithLifecycle()
     val toolbarPos by vm.toolbarPosition.collectAsStateWithLifecycle()
 
     Column(
@@ -391,6 +394,14 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
+
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.kill_switch_setting), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.kill_switch_setting_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Switch(checked = killSwitch, onCheckedChange = { vm.setKillSwitch(it) })
+        }
 
         Text(stringResource(R.string.theme_title), style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

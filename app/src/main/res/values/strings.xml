@@ -145,4 +145,13 @@
     <string name="reader_unavailable">Reader mode is not available on this page.</string>
     <string name="servers_connect">Connect</string>
     <string name="stats_format">Down: %1$s - Up: %2$s</string>
+    <string name="vpn_pill_on">VPN • %1$s</string>
+    <string name="vpn_pill_connecting">VPN…</string>
+    <string name="vpn_pill_off">VPN Off</string>
+    <string name="kill_switch_title">VPN disconnected</string>
+    <string name="kill_switch_text">The VPN connection dropped unexpectedly. Page loads are blocked to prevent leaking your real IP address.</string>
+    <string name="kill_switch_reconnect">Reconnect</string>
+    <string name="kill_switch_browse_unprotected">Browse unprotected</string>
+    <string name="kill_switch_setting">Kill switch</string>
+    <string name="kill_switch_setting_desc">Block all browsing if the VPN disconnects unexpectedly</string>
 </resources>

@@ -16,6 +16,7 @@ class Settings(private val context: Context) {
     private val keyIpCheckUrl = stringPreferencesKey("ip_check_url")
     private val keyTheme = stringPreferencesKey("theme")
     private val keyToolbarPosition = stringPreferencesKey("toolbar_position")
+    private val keyKillSwitch = stringPreferencesKey("kill_switch")
 
     val routingMode: Flow<RoutingMode> = context.dataStore.data.map {
         if (it[keyRoutingMode] == RoutingMode.BROWSER_ONLY.name) RoutingMode.BROWSER_ONLY
@@ -29,6 +30,9 @@ class Settings(private val context: Context) {
     val ipCheckUrl: Flow<String> = context.dataStore.data.map {
         it[keyIpCheckUrl] ?: DEFAULT_IP_CHECK_URL
     }
+
+    val killSwitch: Flow<Boolean> = context.dataStore.data.map { it[keyKillSwitch] != "off" }
+    suspend fun setKillSwitch(on: Boolean) { context.dataStore.edit { it[keyKillSwitch] = if (on) "on" else "off" } }
 
     val theme: Flow<String> = context.dataStore.data.map { it[keyTheme] ?: THEME_SYSTEM }
     val toolbarPosition: Flow<String> = context.dataStore.data.map { it[keyToolbarPosition] ?: TOOLBAR_TOP }

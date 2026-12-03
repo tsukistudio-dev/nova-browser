@@ -68,6 +68,13 @@ class NovaTab(
                 request: GeckoSession.NavigationDelegate.LoadRequest
             ): GeckoResult<AllowOrDeny>? {
                 val uri = request.uri
+                // Kill switch: VPN dropped unexpectedly -> block all page loads until
+                // the user reconnects or explicitly browses unprotected.
+                if ((uri.startsWith("http://") || uri.startsWith("https://")) &&
+                    dev.tsukistudio.nova.vpn.ConnectionManager.snapshot().killSwitchEngaged
+                ) {
+                    return GeckoResult.fromValue(AllowOrDeny.DENY)
+                }
                 if (uri.startsWith("http://") || uri.startsWith("https://") || uri.startsWith("about:") || uri.startsWith("data:")) {
                     return null // allow
                 }

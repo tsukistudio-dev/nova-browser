@@ -58,6 +58,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val browserPackage = settings.browserPackage
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Settings.DEFAULT_BROWSER_PACKAGE)
 
+    val killSwitch = settings.killSwitch
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
     val theme = settings.theme
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Settings.THEME_SYSTEM)
 
@@ -202,6 +205,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setTheme(t: String) {
         viewModelScope.launch { settings.setTheme(t) }
+    }
+
+    fun setKillSwitch(on: Boolean) {
+        viewModelScope.launch { settings.setKillSwitch(on) }
     }
 
     fun setToolbarPosition(pos: String) {

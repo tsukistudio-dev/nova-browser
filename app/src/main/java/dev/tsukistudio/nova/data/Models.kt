@@ -64,7 +64,9 @@ data class ConnectionSnapshot(
     val error: String? = null,
     val ipInfo: IpInfo? = null,
     val bytesIn: Long = 0L,
-    val bytesOut: Long = 0L
+    val bytesOut: Long = 0L,
+    /** Kill switch: traffic must stay blocked until the user reconnects or opts out. */
+    val killSwitchEngaged: Boolean = false
 )
 
 /** Country flag emoji from an ISO-3166 alpha-2 code, e.g. "US" -> US flag. */
