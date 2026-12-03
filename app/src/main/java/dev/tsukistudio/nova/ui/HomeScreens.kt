@@ -252,8 +252,8 @@ fun CountriesScreen(vm: MainViewModel, onCountry: (String) -> Unit) {
             is MainViewModel.ServersState.Ready -> {
                 val grouped = s.list
                     .groupBy { it.countryShort to it.countryLong }
-                    .filter { (_, long) ->
-                        query.isBlank() || long.contains(query, ignoreCase = true)
+                    .filter { entry ->
+                        query.isBlank() || entry.key.second.contains(query, ignoreCase = true)
                     }
                     .toSortedMap(compareBy { it.second })
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
