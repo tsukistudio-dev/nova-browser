@@ -37,6 +37,8 @@ class BrowserViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var showTabTray by mutableStateOf(false)
     var showMenu by mutableStateOf(false)
+    var showFindBar by mutableStateOf(false)
+    var bookmarkSaved by mutableStateOf(false)
 
     /** Wired by the UI: asks Android for runtime permissions, then answers GeckoView. */
     var androidPermissionRequester: (perms: Array<String>, callback: GeckoSession.PermissionDelegate.Callback) -> Unit =
@@ -143,6 +145,29 @@ class BrowserViewModel(app: Application) : AndroidViewModel(app) {
     fun goForward() = selected?.session?.goForward()
     fun exitFullscreen() = selected?.session?.exitFullScreen()
     fun toggleDesktop() = selected?.toggleDesktop()
+
+    fun bookmarkCurrentPage() {
+        val t = selected ?: return
+        if (t.url.isBlank() || t.isPrivate) return
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching { db.bookmarks().insert(dev.tsukistudio.nova.data.BookmarkEntity(url = t.url, title = t.title.ifBlank { t.url })) }
+        }
+        bookmarkSaved = true
+    }
+
+    fun findInPage(query: String, backwards: Boolean = false) {
+        val f = selected?.session?.finder ?: return
+        if (query.isBlank()) {
+            f.clear()
+            return
+        }
+        f.find(query, if (backwards) 1 else 0)
+    }
+
+    fun clearFind() {
+        selected?.session?.finder?.clear()
+        showFindBar = false
+    }
 
     private fun enqueueDownload(ctx: Context, url: String, fileName: String?) {
         runCatching {

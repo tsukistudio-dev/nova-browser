@@ -64,7 +64,9 @@ fun BrowserScreen(
     onOpenVpn: () -> Unit,
     onSettings: () -> Unit,
     onAbout: () -> Unit,
-    onExtensions: () -> Unit
+    onExtensions: () -> Unit,
+    onBookmarks: () -> Unit,
+    onHistory: () -> Unit
 ) {
     val tab = vm.selected
     val vpnState by vpnVm.connection.collectAsState()
@@ -96,7 +98,7 @@ fun BrowserScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         if (tab?.fullscreen != true) {
-            BrowserToolbar(vm, vpnConnected = vpnState.status == ConnectionStatus.CONNECTED, onOpenVpn, onSettings, onAbout, onExtensions)
+            BrowserToolbar(vm, vpnConnected = vpnState.status == ConnectionStatus.CONNECTED, onOpenVpn, onSettings, onAbout, onExtensions, onBookmarks, onHistory)
         }
         if (tab?.loading == true && tab.fullscreen != true) {
             LinearProgressIndicator(
@@ -122,6 +124,9 @@ fun BrowserScreen(
             }
             PromptDialogs(tab)
         }
+        if (vm.showFindBar && tab != null) {
+            FindBar(vm)
+        }
     }
 
     if (vm.showTabTray) {
@@ -137,9 +142,12 @@ private fun BrowserToolbar(
     onOpenVpn: () -> Unit,
     onSettings: () -> Unit,
     onAbout: () -> Unit,
-    onExtensions: () -> Unit
+    onExtensions: () -> Unit,
+    onBookmarks: () -> Unit,
+    onHistory: () -> Unit
 ) {
     val tab = vm.selected ?: return
+    LaunchedEffect(tab.url) { vm.bookmarkSaved = false }
     var urlText by remember(tab.id) { mutableStateOf(tab.url) }
     LaunchedEffect(tab.url) { if (tab.url.isNotBlank()) urlText = tab.url }
     val focus = LocalFocusManager.current
@@ -215,6 +223,23 @@ private fun BrowserToolbar(
                         onClick = { vm.showMenu = false; vm.toggleDesktop() }
                     )
                     DropdownMenuItem(
+                        text = { Text(stringResource(R.string.bookmark_page)) },
+                        leadingIcon = { if (vm.bookmarkSaved) Icon(Icons.Default.Check, null) },
+                        onClick = { vm.showMenu = false; vm.bookmarkCurrentPage() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.bookmarks)) },
+                        onClick = { vm.showMenu = false; onBookmarks() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.history)) },
+                        onClick = { vm.showMenu = false; onHistory() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.find_in_page)) },
+                        onClick = { vm.showMenu = false; vm.showFindBar = true }
+                    )
+                    DropdownMenuItem(
                         text = { Text(stringResource(R.string.extensions)) },
                         onClick = { vm.showMenu = false; onExtensions() }
                     )
@@ -232,6 +257,33 @@ private fun BrowserToolbar(
                         onClick = { vm.showMenu = false; onAbout() }
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FindBar(vm: BrowserViewModel) {
+    var query by remember { mutableStateOf("") }
+    Surface(tonalElevation = 3.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it; vm.findInPage(it) },
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                placeholder = { Text(stringResource(R.string.find_placeholder)) },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { vm.findInPage(query) })
+            )
+            IconButton(onClick = { vm.findInPage(query, backwards = true) }) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+            }
+            IconButton(onClick = { vm.findInPage(query) }) {
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
+            }
+            IconButton(onClick = { query = ""; vm.clearFind() }) {
+                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cancel))
             }
         }
     }

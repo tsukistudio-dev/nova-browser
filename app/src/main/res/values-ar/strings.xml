@@ -126,4 +126,12 @@
     <string name="extension_error">عملية الإضافة فشلت: %1$s</string>
     <string name="apply_browser">للمتصفح</string>
     <string name="browser_proxy_active">بروكسي المتصفح شغال: %1$s</string>
+    <string name="history">السجل</string>
+    <string name="bookmarks">المفضلة</string>
+    <string name="bookmark_page">ضيف الصفحة للمفضلة</string>
+    <string name="find_in_page">دوّر في الصفحة</string>
+    <string name="find_placeholder">دوّر في الصفحة</string>
+    <string name="clear_all">امسح الكل</string>
+    <string name="history_empty">مفيش سجل لسه.</string>
+    <string name="bookmarks_empty">مفيش مفضلة لسه. من قائمة المتصفح ضيف الصفحة للمفضلة.</string>
 </resources>

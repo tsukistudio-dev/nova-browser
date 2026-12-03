@@ -126,4 +126,12 @@
     <string name="extension_error">Extension action failed: %1$s</string>
     <string name="apply_browser">Browser</string>
     <string name="browser_proxy_active">Browser proxy active: %1$s</string>
+    <string name="history">History</string>
+    <string name="bookmarks">Bookmarks</string>
+    <string name="bookmark_page">Bookmark this page</string>
+    <string name="find_in_page">Find in page</string>
+    <string name="find_placeholder">Find in page</string>
+    <string name="clear_all">Clear all</string>
+    <string name="history_empty">No history yet.</string>
+    <string name="bookmarks_empty">No bookmarks yet. Use the browser menu to bookmark a page.</string>
 </resources>

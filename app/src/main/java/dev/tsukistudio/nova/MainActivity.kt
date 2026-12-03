@@ -47,7 +47,9 @@ import dev.tsukistudio.nova.ui.SettingsScreen
 import dev.tsukistudio.nova.browser.BrowserIntents
 import dev.tsukistudio.nova.browser.BrowserScreen
 import dev.tsukistudio.nova.browser.BrowserViewModel
+import dev.tsukistudio.nova.browser.BookmarksScreen
 import dev.tsukistudio.nova.browser.ExtensionsScreen
+import dev.tsukistudio.nova.browser.HistoryScreen
 import dev.tsukistudio.nova.vpn.ConnectionManager
 
 object Routes {
@@ -61,6 +63,8 @@ object Routes {
     const val SETTINGS = "settings"
     const val ABOUT = "about"
     const val EXTENSIONS = "extensions"
+    const val BOOKMARKS = "bookmarks"
+    const val HISTORY = "history"
 }
 
 class MainActivity : ComponentActivity() {
@@ -169,7 +173,9 @@ fun NovaRoot(vm: MainViewModel = viewModel()) {
                     onOpenVpn = { nav.navigate(Routes.HOME) },
                     onSettings = { nav.navigate(Routes.SETTINGS) },
                     onAbout = { nav.navigate(Routes.ABOUT) },
-                    onExtensions = { nav.navigate(Routes.EXTENSIONS) }
+                    onExtensions = { nav.navigate(Routes.EXTENSIONS) },
+                    onBookmarks = { nav.navigate(Routes.BOOKMARKS) },
+                    onHistory = { nav.navigate(Routes.HISTORY) }
                 )
             }
             composable(Routes.HOME) {
@@ -205,6 +211,18 @@ fun NovaRoot(vm: MainViewModel = viewModel()) {
             composable(Routes.SETTINGS) { SettingsScreen(vm = vm, onBack = { nav.popBackStack() }) }
             composable(Routes.ABOUT) { AboutScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.EXTENSIONS) { ExtensionsScreen(onBack = { nav.popBackStack() }) }
+            composable(Routes.BOOKMARKS) {
+                BookmarksScreen(onBack = { nav.popBackStack() }, onOpenUrl = { url ->
+                    browserVm.openUrlInNewTab(url)
+                    nav.navigate(Routes.BROWSER) { popUpTo(nav.graph.findStartDestination().id) { inclusive = false } }
+                })
+            }
+            composable(Routes.HISTORY) {
+                HistoryScreen(onBack = { nav.popBackStack() }, onOpenUrl = { url ->
+                    browserVm.openUrlInNewTab(url)
+                    nav.navigate(Routes.BROWSER) { popUpTo(nav.graph.findStartDestination().id) { inclusive = false } }
+                })
+            }
         }
     }
 }
