@@ -134,4 +134,11 @@
     <string name="clear_all">امسح الكل</string>
     <string name="history_empty">مفيش سجل لسه.</string>
     <string name="bookmarks_empty">مفيش مفضلة لسه. من قائمة المتصفح ضيف الصفحة للمفضلة.</string>
+    <string name="theme_title">المظهر</string>
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">غامق</string>
+    <string name="toolbar_position">مكان شريط الأدوات</string>
+    <string name="toolbar_top">فوق</string>
+    <string name="toolbar_bottom">تحت</string>
 </resources>

@@ -66,7 +66,8 @@ fun BrowserScreen(
     onAbout: () -> Unit,
     onExtensions: () -> Unit,
     onBookmarks: () -> Unit,
-    onHistory: () -> Unit
+    onHistory: () -> Unit,
+    toolbarOnTop: Boolean = true
 ) {
     val tab = vm.selected
     val vpnState by vpnVm.connection.collectAsState()
@@ -97,14 +98,11 @@ fun BrowserScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        if (tab?.fullscreen != true) {
+        if (tab?.fullscreen != true && toolbarOnTop) {
             BrowserToolbar(vm, vpnConnected = vpnState.status == ConnectionStatus.CONNECTED, onOpenVpn, onSettings, onAbout, onExtensions, onBookmarks, onHistory)
-        }
-        if (tab?.loading == true && tab.fullscreen != true) {
-            LinearProgressIndicator(
-                progress = { tab.progress / 100f },
-                modifier = Modifier.fillMaxWidth()
-            )
+            if (tab?.loading == true) {
+                LinearProgressIndicator(progress = { (tab?.progress ?: 0) / 100f }, modifier = Modifier.fillMaxWidth())
+            }
         }
         Box(modifier = Modifier.weight(1f)) {
             if (tab != null) {
@@ -126,6 +124,12 @@ fun BrowserScreen(
         }
         if (vm.showFindBar && tab != null) {
             FindBar(vm)
+        }
+        if (tab?.fullscreen != true && !toolbarOnTop) {
+            if (tab?.loading == true) {
+                LinearProgressIndicator(progress = { (tab?.progress ?: 0) / 100f }, modifier = Modifier.fillMaxWidth())
+            }
+            BrowserToolbar(vm, vpnConnected = vpnState.status == ConnectionStatus.CONNECTED, onOpenVpn, onSettings, onAbout, onExtensions, onBookmarks, onHistory)
         }
     }
 

@@ -14,6 +14,8 @@ class Settings(private val context: Context) {
     private val keyRoutingMode = stringPreferencesKey("routing_mode")
     private val keyBrowserPackage = stringPreferencesKey("browser_package")
     private val keyIpCheckUrl = stringPreferencesKey("ip_check_url")
+    private val keyTheme = stringPreferencesKey("theme")
+    private val keyToolbarPosition = stringPreferencesKey("toolbar_position")
 
     val routingMode: Flow<RoutingMode> = context.dataStore.data.map {
         if (it[keyRoutingMode] == RoutingMode.BROWSER_ONLY.name) RoutingMode.BROWSER_ONLY
@@ -27,6 +29,12 @@ class Settings(private val context: Context) {
     val ipCheckUrl: Flow<String> = context.dataStore.data.map {
         it[keyIpCheckUrl] ?: DEFAULT_IP_CHECK_URL
     }
+
+    val theme: Flow<String> = context.dataStore.data.map { it[keyTheme] ?: THEME_SYSTEM }
+    val toolbarPosition: Flow<String> = context.dataStore.data.map { it[keyToolbarPosition] ?: TOOLBAR_TOP }
+
+    suspend fun setTheme(t: String) { context.dataStore.edit { it[keyTheme] = t } }
+    suspend fun setToolbarPosition(pos: String) { context.dataStore.edit { it[keyToolbarPosition] = pos } }
 
     suspend fun setRoutingMode(mode: RoutingMode) {
         context.dataStore.edit { it[keyRoutingMode] = mode.name }
@@ -44,5 +52,10 @@ class Settings(private val context: Context) {
         /** Package name of the Nova Browser build (Cromite keeps its upstream package id). */
         const val DEFAULT_BROWSER_PACKAGE = "org.cromite.cromite"
         const val DEFAULT_IP_CHECK_URL = "https://ipinfo.io/json"
+        const val THEME_SYSTEM = "system"
+        const val THEME_LIGHT = "light"
+        const val THEME_DARK = "dark"
+        const val TOOLBAR_TOP = "top"
+        const val TOOLBAR_BOTTOM = "bottom"
     }
 }

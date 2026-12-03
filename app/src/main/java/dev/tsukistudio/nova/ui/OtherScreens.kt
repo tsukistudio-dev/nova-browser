@@ -67,6 +67,8 @@ fun ImportScreen(
     var error by remember { mutableStateOf(false) }
     val mode by vm.routingMode.collectAsStateWithLifecycle()
     val browserPkg by vm.browserPackage.collectAsStateWithLifecycle()
+    val theme by vm.theme.collectAsStateWithLifecycle()
+    val toolbarPos by vm.toolbarPosition.collectAsStateWithLifecycle()
 
     val filePicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -352,6 +354,8 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
     val context = LocalContext.current
     val mode by vm.routingMode.collectAsStateWithLifecycle()
     val browserPkg by vm.browserPackage.collectAsStateWithLifecycle()
+    val theme by vm.theme.collectAsStateWithLifecycle()
+    val toolbarPos by vm.toolbarPosition.collectAsStateWithLifecycle()
 
     Column(
         modifier = Modifier
@@ -387,6 +391,19 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
+
+        Text(stringResource(R.string.theme_title), style = MaterialTheme.typography.titleSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = theme == dev.tsukistudio.nova.data.Settings.THEME_SYSTEM, onClick = { vm.setTheme(dev.tsukistudio.nova.data.Settings.THEME_SYSTEM) }, label = { Text(stringResource(R.string.theme_system)) })
+            FilterChip(selected = theme == dev.tsukistudio.nova.data.Settings.THEME_LIGHT, onClick = { vm.setTheme(dev.tsukistudio.nova.data.Settings.THEME_LIGHT) }, label = { Text(stringResource(R.string.theme_light)) })
+            FilterChip(selected = theme == dev.tsukistudio.nova.data.Settings.THEME_DARK, onClick = { vm.setTheme(dev.tsukistudio.nova.data.Settings.THEME_DARK) }, label = { Text(stringResource(R.string.theme_dark)) })
+        }
+
+        Text(stringResource(R.string.toolbar_position), style = MaterialTheme.typography.titleSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = toolbarPos == dev.tsukistudio.nova.data.Settings.TOOLBAR_TOP, onClick = { vm.setToolbarPosition(dev.tsukistudio.nova.data.Settings.TOOLBAR_TOP) }, label = { Text(stringResource(R.string.toolbar_top)) })
+            FilterChip(selected = toolbarPos == dev.tsukistudio.nova.data.Settings.TOOLBAR_BOTTOM, onClick = { vm.setToolbarPosition(dev.tsukistudio.nova.data.Settings.TOOLBAR_BOTTOM) }, label = { Text(stringResource(R.string.toolbar_bottom)) })
+        }
 
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

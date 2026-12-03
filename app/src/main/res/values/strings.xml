@@ -134,4 +134,11 @@
     <string name="clear_all">Clear all</string>
     <string name="history_empty">No history yet.</string>
     <string name="bookmarks_empty">No bookmarks yet. Use the browser menu to bookmark a page.</string>
+    <string name="theme_title">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="toolbar_position">Toolbar position</string>
+    <string name="toolbar_top">Top</string>
+    <string name="toolbar_bottom">Bottom</string>
 </resources>

@@ -58,6 +58,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val browserPackage = settings.browserPackage
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Settings.DEFAULT_BROWSER_PACKAGE)
 
+    val theme = settings.theme
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Settings.THEME_SYSTEM)
+
+    val toolbarPosition = settings.toolbarPosition
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Settings.TOOLBAR_TOP)
+
     fun refreshServers() {
         if (_servers.value is ServersState.Loading) return
         _servers.value = ServersState.Loading
@@ -185,6 +191,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setBrowserPackage(pkg: String) {
         viewModelScope.launch { settings.setBrowserPackage(pkg) }
+    }
+
+    fun setTheme(t: String) {
+        viewModelScope.launch { settings.setTheme(t) }
+    }
+
+    fun setToolbarPosition(pos: String) {
+        viewModelScope.launch { settings.setToolbarPosition(pos) }
     }
 
     // --- IP info ---

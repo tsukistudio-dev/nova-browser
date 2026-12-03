@@ -40,6 +40,7 @@ import dev.tsukistudio.nova.ui.CountriesScreen
 import dev.tsukistudio.nova.ui.HomeScreen
 import dev.tsukistudio.nova.ui.ImportScreen
 import dev.tsukistudio.nova.ui.IpInfoScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.tsukistudio.nova.ui.NovaTheme
 import dev.tsukistudio.nova.ui.ProxyScreen
 import dev.tsukistudio.nova.ui.ServersScreen
@@ -72,8 +73,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         deliverIntent(intent)
         setContent {
-            NovaTheme {
-                NovaRoot()
+            val vm: MainViewModel = viewModel()
+            val theme by vm.theme.collectAsStateWithLifecycle()
+            NovaTheme(mode = theme) {
+                NovaRoot(vm)
             }
         }
     }
@@ -167,6 +170,7 @@ fun NovaRoot(vm: MainViewModel = viewModel()) {
             modifier = Modifier.padding(padding)
         ) {
             composable(Routes.BROWSER) {
+                val toolbarPos by vm.toolbarPosition.collectAsStateWithLifecycle()
                 BrowserScreen(
                     vm = browserVm,
                     vpnVm = vm,
@@ -175,7 +179,8 @@ fun NovaRoot(vm: MainViewModel = viewModel()) {
                     onAbout = { nav.navigate(Routes.ABOUT) },
                     onExtensions = { nav.navigate(Routes.EXTENSIONS) },
                     onBookmarks = { nav.navigate(Routes.BOOKMARKS) },
-                    onHistory = { nav.navigate(Routes.HISTORY) }
+                    onHistory = { nav.navigate(Routes.HISTORY) },
+                    toolbarOnTop = toolbarPos == dev.tsukistudio.nova.data.Settings.TOOLBAR_TOP
                 )
             }
             composable(Routes.HOME) {
