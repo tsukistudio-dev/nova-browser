@@ -21,6 +21,7 @@ import org.mozilla.geckoview.WebExtensionController
  */
 object ExtensionsController {
     const val NOVA_PROXY_ID = "nova-proxy@tsukistudio.dev"
+    const val NOVA_READER_ID = "nova-reader@tsukistudio.dev"
     private const val NATIVE_APP = "nova"
     private const val AMO_API = "https://addons.mozilla.org/api/v5/addons/addon/"
 
@@ -38,7 +39,16 @@ object ExtensionsController {
     var activeProxyLabel by mutableStateOf<String?>(null)
         private set
 
+    /** True while the last reader-mode toggle reported reader view active. */
+    var readerActive by mutableStateOf(false)
+        private set
+
+    /** One-shot feedback from the last reader toggle ("not-readerable", "parse-failed", ...), null when OK. */
+    var readerStatus by mutableStateOf<String?>(null)
+        private set
+
     private var proxyPort: WebExtension.Port? = null
+    private var readerPort: WebExtension.Port? = null
     private var pendingProxyMsg: JSONObject? = null
     private val http = OkHttpClient()
     private val scope = CoroutineScope(Dispatchers.IO)
@@ -48,6 +58,38 @@ object ExtensionsController {
         runtime.webExtensionController
             .installBuiltIn("resource://android/assets/extensions/nova_proxy/")
             .accept { ext -> attachProxyPort(ext) }
+        runtime.webExtensionController
+            .installBuiltIn("resource://android/assets/extensions/nova_reader/")
+            .accept { ext -> attachReaderPort(ext) }
+    }
+
+    private fun attachReaderPort(ext: WebExtension?) {
+        ext ?: return
+        ext.setMessageDelegate(object : WebExtension.MessageDelegate {
+            override fun onConnect(port: WebExtension.Port) {
+                port.setDelegate(object : WebExtension.PortDelegate {
+                    override fun onPortMessage(message: Any, p: WebExtension.Port) {
+                        val obj = message as? JSONObject ?: return
+                        val ok = obj.optBoolean("ok", false)
+                        readerActive = ok && obj.optBoolean("active", false)
+                        readerStatus = if (ok) null else obj.optString("reason", "unknown")
+                    }
+                })
+                readerPort = port
+            }
+        }, NATIVE_APP)
+    }
+
+    fun clearReaderStatus() { readerStatus = null }
+
+    /** Toggle reader mode on the active tab via the bundled Nova Reader extension. */
+    fun toggleReader() {
+        val p = readerPort
+        if (p == null) {
+            readerStatus = "extension-not-ready"
+            return
+        }
+        p.postMessage(JSONObject().put("action", "toggleReader"))
     }
 
     private fun attachProxyPort(ext: WebExtension?) {

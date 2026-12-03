@@ -141,4 +141,6 @@
     <string name="toolbar_position">مكان شريط الأدوات</string>
     <string name="toolbar_top">فوق</string>
     <string name="toolbar_bottom">تحت</string>
+    <string name="reader_mode">وضع القراءة</string>
+    <string name="reader_unavailable">وضع القراءة مش متاح للصفحة دي.</string>
 </resources>

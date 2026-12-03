@@ -137,6 +137,15 @@ fun BrowserScreen(
         TabTray(vm = vm, onDismiss = { vm.showTabTray = false })
     }
     LaunchedEffect(tab) { focus.clearFocus() }
+
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val readerStatus = ExtensionsController.readerStatus
+    LaunchedEffect(readerStatus) {
+        if (readerStatus != null) {
+            android.widget.Toast.makeText(context, context.getString(R.string.reader_unavailable), android.widget.Toast.LENGTH_SHORT).show()
+            ExtensionsController.clearReaderStatus()
+        }
+    }
 }
 
 @Composable
@@ -238,6 +247,11 @@ private fun BrowserToolbar(
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.history)) },
                         onClick = { vm.showMenu = false; onHistory() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.reader_mode)) },
+                        leadingIcon = { if (ExtensionsController.readerActive) Icon(Icons.Default.Check, null) },
+                        onClick = { vm.showMenu = false; vm.toggleReaderMode() }
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.find_in_page)) },

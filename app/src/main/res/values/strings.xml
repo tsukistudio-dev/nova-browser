@@ -141,4 +141,6 @@
     <string name="toolbar_position">Toolbar position</string>
     <string name="toolbar_top">Top</string>
     <string name="toolbar_bottom">Bottom</string>
+    <string name="reader_mode">Reader mode</string>
+    <string name="reader_unavailable">Reader mode is not available on this page.</string>
 </resources>

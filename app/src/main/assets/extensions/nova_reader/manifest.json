@@ -1,0 +1,24 @@
+{
+  "manifest_version": 2,
+  "name": "Nova Reader",
+  "version": "1.0",
+  "description": "Reader mode for Nova Browser. Uses Mozilla Readability.js (Apache-2.0).",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "nova-reader@tsukistudio.dev",
+      "strict_min_version": "140.0"
+    }
+  },
+  "permissions": ["tabs", "activeTab", "<all_urls>"],
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": false
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["readability.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

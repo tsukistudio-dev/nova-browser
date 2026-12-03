@@ -146,6 +146,8 @@ class BrowserViewModel(app: Application) : AndroidViewModel(app) {
     fun exitFullscreen() = selected?.session?.exitFullScreen()
     fun toggleDesktop() = selected?.toggleDesktop()
 
+    fun toggleReaderMode() = ExtensionsController.toggleReader()
+
     fun bookmarkCurrentPage() {
         val t = selected ?: return
         if (t.url.isBlank() || t.isPrivate) return
