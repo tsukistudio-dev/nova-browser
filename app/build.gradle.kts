@@ -1,20 +1,19 @@
 plugins {
     id("com.android.application")
-    kotlin("android")
     kotlin("plugin.compose")
     id("com.google.devtools.ksp")
 }
 
 android {
     namespace = "dev.tsukistudio.nova"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "dev.tsukistudio.nova"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         vectorDrawables { useSupportLibrary = true }
 
         ksp {
@@ -41,11 +40,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-        }
-    }
 
     buildFeatures {
         compose = true
@@ -68,6 +62,9 @@ dependencies {
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
+
+    // GeckoView browser engine (precompiled, Mozilla Maven; MPL-2.0)
+    implementation("org.mozilla.geckoview:geckoview:160.0.20261116130455")
 
     // WireGuard userspace tunnel (official wireguard-android library, Apache-2.0)
     implementation("com.wireguard.android:tunnel:1.0.20260102")

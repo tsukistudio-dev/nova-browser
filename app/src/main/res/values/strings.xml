@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nova VPN</string>
+    <string name="app_name">Nova Browser</string>
 
     <string name="status_disconnected">Disconnected</string>
     <string name="status_discovering">Discovering servers…</string>
@@ -92,4 +92,27 @@
 
     <string name="duration_format">%1$dh %2$dm</string>
     <string name="selected_server">Selected: %1$s (%2$s)</string>
+    <string name="back">Back</string>
+    <string name="forward">Forward</string>
+    <string name="reload">Reload</string>
+    <string name="stop">Stop</string>
+    <string name="menu">Menu</string>
+    <string name="ok">OK</string>
+    <string name="address_hint">Search or enter address</string>
+    <string name="vpn_button">VPN</string>
+    <string name="tabs">Tabs</string>
+    <string name="new_tab">New tab</string>
+    <string name="new_private_tab">New private tab</string>
+    <string name="close_tab">Close tab</string>
+    <string name="private_tab">Private tab</string>
+    <string name="untitled_tab">New tab</string>
+    <string name="desktop_site">Desktop site</string>
+    <string name="vpn_and_proxy">VPN and proxy</string>
+    <string name="download_started">Download started</string>
+    <string name="download_failed">Download failed</string>
+    <string name="sign_in">Sign in</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="by_tsuki">by Tsuki Studio</string>
+    <string name="start_hint">Search or type an address above. Your VPN and proxy controls are in the toolbar.</string>
 </resources>

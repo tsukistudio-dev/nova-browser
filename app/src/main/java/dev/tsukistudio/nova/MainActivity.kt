@@ -44,9 +44,13 @@ import dev.tsukistudio.nova.ui.NovaTheme
 import dev.tsukistudio.nova.ui.ProxyScreen
 import dev.tsukistudio.nova.ui.ServersScreen
 import dev.tsukistudio.nova.ui.SettingsScreen
+import dev.tsukistudio.nova.browser.BrowserIntents
+import dev.tsukistudio.nova.browser.BrowserScreen
+import dev.tsukistudio.nova.browser.BrowserViewModel
 import dev.tsukistudio.nova.vpn.ConnectionManager
 
 object Routes {
+    const val BROWSER = "browser"
     const val HOME = "home"
     const val COUNTRIES = "countries"
     const val SERVERS = "servers"
@@ -60,10 +64,22 @@ object Routes {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        deliverIntent(intent)
         setContent {
             NovaTheme {
                 NovaRoot()
             }
+        }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        deliverIntent(intent)
+    }
+
+    private fun deliverIntent(intent: android.content.Intent?) {
+        if (intent?.action == android.content.Intent.ACTION_VIEW) {
+            intent.dataString?.let { BrowserIntents.pending.value = it }
         }
     }
 }
@@ -104,6 +120,9 @@ fun NovaRoot(vm: MainViewModel = viewModel()) {
         }
     }
 
+    val browserVm: BrowserViewModel = viewModel()
+
+    val vpnRoutes = setOf(Routes.HOME, Routes.COUNTRIES, Routes.SERVERS, Routes.IMPORT, Routes.PROXY, Routes.IPINFO)
     val tabs = listOf(
         Triple(Routes.HOME, R.string.nav_home, Icons.Default.Home),
         Triple(Routes.COUNTRIES, R.string.nav_countries, Icons.Default.List),
@@ -114,9 +133,10 @@ fun NovaRoot(vm: MainViewModel = viewModel()) {
 
     Scaffold(
         bottomBar = {
+            val backStack by nav.currentBackStackEntryAsState()
+            val current = backStack?.destination?.route
+            if (current in vpnRoutes) {
             NavigationBar {
-                val backStack by nav.currentBackStackEntryAsState()
-                val current = backStack?.destination?.route
                 tabs.forEach { (route, label, icon) ->
                     NavigationBarItem(
                         selected = current == route,
@@ -132,13 +152,23 @@ fun NovaRoot(vm: MainViewModel = viewModel()) {
                     )
                 }
             }
+            }
         }
     ) { padding ->
         NavHost(
             navController = nav,
-            startDestination = Routes.HOME,
+            startDestination = Routes.BROWSER,
             modifier = Modifier.padding(padding)
         ) {
+            composable(Routes.BROWSER) {
+                BrowserScreen(
+                    vm = browserVm,
+                    vpnVm = vm,
+                    onOpenVpn = { nav.navigate(Routes.HOME) },
+                    onSettings = { nav.navigate(Routes.SETTINGS) },
+                    onAbout = { nav.navigate(Routes.ABOUT) }
+                )
+            }
             composable(Routes.HOME) {
                 HomeScreen(
                     vm = vm,

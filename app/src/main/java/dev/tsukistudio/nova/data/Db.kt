@@ -88,6 +88,46 @@ interface ServerHealthDao {
     suspend fun get(provider: String, ip: String): ServerHealthEntity?
 }
 
+@Entity(tableName = "history")
+data class HistoryEntity(
+    @androidx.room.PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val url: String,
+    val title: String,
+    val visitedAt: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "bookmarks")
+data class BookmarkEntity(
+    @androidx.room.PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val url: String,
+    val title: String,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Dao
+interface HistoryDao {
+    @Insert
+    suspend fun insert(e: HistoryEntity): Long
+
+    @Query("SELECT * FROM history ORDER BY visitedAt DESC LIMIT 500")
+    fun recent(): Flow<List<HistoryEntity>>
+
+    @Query("DELETE FROM history")
+    suspend fun clear()
+}
+
+@Dao
+interface BookmarkDao {
+    @Insert
+    suspend fun insert(b: BookmarkEntity): Long
+
+    @Query("SELECT * FROM bookmarks ORDER BY createdAt DESC")
+    fun all(): Flow<List<BookmarkEntity>>
+
+    @Delete
+    suspend fun delete(b: BookmarkEntity)
+}
+
 @Dao
 interface WgProfileDao {
     @Query("SELECT * FROM wg_profiles ORDER BY createdAt DESC")
@@ -105,9 +145,11 @@ interface WgProfileDao {
         ProxyProfileEntity::class,
         ConnectionEventEntity::class,
         ServerHealthEntity::class,
-        WgProfileEntity::class
+        WgProfileEntity::class,
+        HistoryEntity::class,
+        BookmarkEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class NovaDb : RoomDatabase() {
@@ -115,6 +157,8 @@ abstract class NovaDb : RoomDatabase() {
     abstract fun events(): EventDao
     abstract fun health(): ServerHealthDao
     abstract fun wgProfiles(): WgProfileDao
+    abstract fun history(): HistoryDao
+    abstract fun bookmarks(): BookmarkDao
 
     companion object {
         @Volatile private var instance: NovaDb? = null
