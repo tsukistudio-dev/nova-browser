@@ -23,9 +23,11 @@ android {
         }
     }
 
+    // AAB builds cannot run with ABI splits enabled (issuetracker.google.com/402800800),
+    // so CI passes -Pnova.disableSplits=true for bundleRelease.
     splits {
         abi {
-            isEnable = true
+            isEnable = (providers.gradleProperty("nova.disableSplits").orNull ?: "false") != "true"
             reset()
             include("arm64-v8a", "armeabi-v7a", "x86_64")
             isUniversalApk = true

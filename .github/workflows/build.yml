@@ -26,8 +26,11 @@ jobs:
       - name: Install Android SDK platform 37.2
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --channel=2 "platforms;android-37.2" "build-tools;37.0.0"
 
-      - name: Build APKs + AAB
-        run: ./gradlew :app:assembleDebug :app:assembleRelease :app:bundleRelease --stacktrace
+      - name: Build APKs (per-ABI splits)
+        run: ./gradlew :app:assembleDebug :app:assembleRelease --stacktrace
+
+      - name: Build release AAB
+        run: ./gradlew :app:bundleRelease -Pnova.disableSplits=true --stacktrace
 
       - name: Checksums
         run: |
