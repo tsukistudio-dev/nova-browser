@@ -13,15 +13,14 @@
       compileSdk 37, Kotlin 2.3.21, KSP 2.3.15.
 
 ## In progress
-- [ ] CI verification of 0.2.0 (GeckoView build); fix compile errors; publish
-      APK + checksums.
+- [ ] 0.3.0: extension manager + Nova Proxy bundled extension + apply-proxy-to-
+      browser are implemented and compile clean; CI verification and release
+      pending. Remaining for 0.3.0: bookmarks + history UI, reader mode,
+      find-in-page, themes (dark/AMOLED), top/bottom toolbar option.
 
 ## Next (ordered)
-- [ ] 0.3.0: extension manager (Android Components feature-addons): install /
-      remove / enable / disable; uBlock Origin + Dark Reader priority; bundled
-      "Nova Proxy" WebExtension (browser.proxy API) for in-browser HTTP/SOCKS5
-      proxy control; bookmarks + history UI; reader mode; find-in-page; themes
-      (dark/AMOLED), top/bottom toolbar option.
+- [ ] 0.2.1: ABI splits + AAB for release (universal debug APK is 560 MB;
+      owner requirement #13 needs small per-ABI artifacts).
 - [ ] 0.4.0: ics-openvpn engine for VPN Gate OpenVPN servers; QR import;
       fastest-server selection; connection stats; session restore.
 - [ ] 0.5.0: device test matrix (owner requirement #19): website compatibility,
