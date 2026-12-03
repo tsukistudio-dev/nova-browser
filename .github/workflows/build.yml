@@ -25,7 +25,7 @@ jobs:
       # sdkmanager channel only carries the minor-version platform (android-37.1),
       # which AGP 9.5 resolves for compileSdk 37.
       - name: Install Android SDK platform 37
-        run: yes | sdkmanager --channel=1 "platforms;android-37.1" "build-tools;37.0.0"
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --channel=1 "platforms;android-37.1" "build-tools;37.0.0"
 
       - name: Build APKs
         run: ./gradlew :app:assembleDebug :app:assembleRelease --stacktrace
