@@ -31,12 +31,9 @@ object BrowserCore {
         val settings = GeckoRuntimeSettings.Builder()
             .contentBlocking(blocking)
             .aboutConfigEnabled(true)               // user can type about:config themselves
-            .globalPrivacyControl(true)
             .loginAutofillEnabled(true)
-            .webManifestEnabled(true)
             .translationsOfferPopup(true)
             .extensionsProcessEnabled(true)
-            .consoleOutputEnabled(false)
             .build()
 
         return GeckoRuntime.create(context, settings)

@@ -63,7 +63,7 @@ fun TabTray(vm: BrowserViewModel, onDismiss: () -> Unit) {
                 }
             }
         }
-        Row(modifier = Modifier.fillMaxWidth().padding(8.dp), horizontalAlignment = androidx.compose.foundation.layout.Arrangement.SpaceEvenly) {
+        Row(modifier = Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly) {
             TextButton(onClick = { vm.newTab(""); onDismiss() }) {
                 Icon(Icons.Default.Add, contentDescription = null)
                 Text(stringResource(R.string.new_tab), modifier = Modifier.padding(start = 4.dp))

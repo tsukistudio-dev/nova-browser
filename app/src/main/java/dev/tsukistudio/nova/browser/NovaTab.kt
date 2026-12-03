@@ -114,11 +114,6 @@ class NovaTab(
         }
 
         s.promptDelegate = object : GeckoSession.PromptDelegate {
-            override fun onAlert(session: GeckoSession, prompt: GeckoSession.PromptDelegate.AlertPrompt): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
-                val result = GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
-                prompts.active = PromptRequest.Alert(prompt.title, prompt.message, prompt, result)
-                return result
-            }
             override fun onButtonPrompt(session: GeckoSession, prompt: GeckoSession.PromptDelegate.ButtonPrompt): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
                 val result = GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
                 prompts.active = PromptRequest.Confirm(prompt.title, prompt.message, prompt, result)
@@ -154,15 +149,18 @@ class NovaTab(
             override fun onContentPermissionRequest(
                 session: GeckoSession,
                 perm: GeckoSession.PermissionDelegate.ContentPermission
-            ): GeckoResult<Int>? =
-                if (onContentPermission(perm)) perm.grant() else perm.deny()
+            ): GeckoResult<Int> =
+                GeckoResult.fromValue(
+                    if (onContentPermission(perm)) GeckoSession.PermissionDelegate.ContentPermission.VALUE_ALLOW
+                    else GeckoSession.PermissionDelegate.ContentPermission.VALUE_DENY
+                )
 
             override fun onAndroidPermissionsRequest(
                 session: GeckoSession,
-                perms: Array<out String>,
+                perms: Array<out String>?,
                 callback: GeckoSession.PermissionDelegate.Callback
             ) {
-                onAndroidPermissions(arrayOf(*perms), callback)
+                if (perms == null) callback.reject() else onAndroidPermissions(arrayOf(*perms), callback)
             }
 
             override fun onMediaPermissionRequest(
@@ -183,7 +181,7 @@ class NovaTab(
 
         session = s
         s.open(runtime)
-        if (initialUrl.isNotBlank()) s.loadUri(initialUrl)
+        if (url.isNotBlank()) s.loadUri(url)
     }
 
     var onAndroidMediaAllowed: (wantVideo: Boolean, wantAudio: Boolean) -> Boolean = { _, _ -> false }
