@@ -62,7 +62,9 @@ data class ConnectionSnapshot(
     val mode: RoutingMode = RoutingMode.DEVICE_WIDE,
     val connectedAtEpochMs: Long = 0L,
     val error: String? = null,
-    val ipInfo: IpInfo? = null
+    val ipInfo: IpInfo? = null,
+    val bytesIn: Long = 0L,
+    val bytesOut: Long = 0L
 )
 
 /** Country flag emoji from an ISO-3166 alpha-2 code, e.g. "US" -> US flag. */

@@ -30,8 +30,123 @@ object ConnectionManager {
     val state: StateFlow<ConnectionSnapshot> = _state
 
     private var engine: WgEngine? = null
+    private var openVpnBridgeRegistered = false
 
     fun snapshot(): ConnectionSnapshot = _state.value
+
+    /** Bridges ics-openvpn VpnStatus callbacks into our state machine (app process). */
+    private fun registerOpenVpnBridge(context: Context) {
+        if (openVpnBridgeRegistered) return
+        openVpnBridgeRegistered = true
+        val appContext = context.applicationContext
+        de.blinkt.openvpn.core.VpnStatus.addStateListener(object : de.blinkt.openvpn.core.VpnStatus.StateListener {
+            override fun updateState(
+                state: String?,
+                logmessage: String?,
+                localizedResId: Int,
+                level: de.blinkt.openvpn.core.ConnectionStatus?,
+                intent: android.content.Intent?
+            ) {
+                when (level) {
+                    de.blinkt.openvpn.core.ConnectionStatus.LEVEL_CONNECTED -> {
+                        update(appContext) {
+                            it.copy(status = ConnectionStatus.VERIFYING, connectedAtEpochMs = System.currentTimeMillis(), error = null)
+                        }
+                        scope.launch {
+                            val info = runCatching { Verifier.check(Settings(appContext).ipCheckUrl.first()) }.getOrNull()
+                            update(appContext) { it.copy(status = ConnectionStatus.CONNECTED, ipInfo = info) }
+                        }
+                    }
+                    de.blinkt.openvpn.core.ConnectionStatus.LEVEL_AUTH_FAILED ->
+                        update(appContext) { it.copy(status = ConnectionStatus.FAILED, error = "OpenVPN authentication failed") }
+                    de.blinkt.openvpn.core.ConnectionStatus.LEVEL_NONETWORK ->
+                        update(appContext) { it.copy(status = ConnectionStatus.FAILED, error = "No network") }
+                    de.blinkt.openvpn.core.ConnectionStatus.LEVEL_NOTCONNECTED,
+                    de.blinkt.openvpn.core.ConnectionStatus.UNKNOWN_LEVEL -> {
+                        val cur = _state.value
+                        if (cur.protocol == VpnProtocol.OPENVPN_UDP || cur.protocol == VpnProtocol.OPENVPN_TCP) {
+                            update(appContext) {
+                                it.copy(
+                                    status = if (cur.status == ConnectionStatus.CONNECTING || cur.status == ConnectionStatus.VERIFYING) ConnectionStatus.FAILED else ConnectionStatus.DISCONNECTED,
+                                    connectedAtEpochMs = 0L
+                                )
+                            }
+                        }
+                    }
+                    else -> Unit // connecting stages keep our CONNECTING state
+                }
+            }
+
+            override fun setConnectedVPN(uuid: String?) = Unit
+        })
+        de.blinkt.openvpn.core.VpnStatus.addByteCountListener(object : de.blinkt.openvpn.core.VpnStatus.ByteCountListener {
+            override fun updateByteCount(inb: Long, outb: Long, diffIn: Long, diffOut: Long) {
+                val cur = _state.value
+                if (cur.protocol == VpnProtocol.OPENVPN_UDP || cur.protocol == VpnProtocol.OPENVPN_TCP) {
+                    update(appContext) { it.copy(bytesIn = inb, bytesOut = outb) }
+                }
+            }
+        })
+    }
+
+    /**
+     * Connect to a VPN Gate server over OpenVPN2 (embedded ics-openvpn engine).
+     * Caller must have obtained VpnService.prepare() consent already.
+     */
+    fun connectOpenVpn(
+        context: Context,
+        label: String,
+        country: String,
+        ovpnConfigBase64: String,
+        mode: RoutingMode
+    ) {
+        val appContext = context.applicationContext
+        val db = NovaDb.get(appContext)
+        registerOpenVpnBridge(appContext)
+        scope.launch {
+            val startedAt = System.currentTimeMillis()
+            update(appContext) {
+                it.copy(
+                    status = ConnectionStatus.CONNECTING,
+                    label = label,
+                    country = country,
+                    protocol = VpnProtocol.OPENVPN_UDP,
+                    mode = mode,
+                    error = null,
+                    bytesIn = 0L,
+                    bytesOut = 0L
+                )
+            }
+            try {
+                val config = String(android.util.Base64.decode(ovpnConfigBase64, android.util.Base64.DEFAULT), Charsets.UTF_8)
+                OpenVpnEngine.connect(appContext, config, label)
+                db.events().insert(
+                    ConnectionEventEntity(
+                        startedAt = startedAt,
+                        label = label,
+                        country = country,
+                        protocol = VpnProtocol.OPENVPN_UDP.name,
+                        result = "connecting"
+                    )
+                )
+                // State advances via the registered VpnStatus bridge.
+            } catch (e: Exception) {
+                db.events().insert(
+                    ConnectionEventEntity(
+                        startedAt = startedAt,
+                        endedAt = System.currentTimeMillis(),
+                        label = label,
+                        country = country,
+                        protocol = VpnProtocol.OPENVPN_UDP.name,
+                        result = "failed"
+                    )
+                )
+                update(appContext) {
+                    it.copy(status = ConnectionStatus.FAILED, error = e.message ?: "unknown error", connectedAtEpochMs = 0L)
+                }
+            }
+        }
+    }
 
     private fun update(context: Context, transform: (ConnectionSnapshot) -> ConnectionSnapshot) {
         _state.value = transform(_state.value)
@@ -141,6 +256,9 @@ object ConnectionManager {
             update(appContext) { it.copy(status = ConnectionStatus.DISCONNECTING) }
             try {
                 engine?.disconnect()
+                if (_state.value.protocol == VpnProtocol.OPENVPN_UDP || _state.value.protocol == VpnProtocol.OPENVPN_TCP) {
+                    OpenVpnEngine.disconnect(appContext)
+                }
             } catch (_: Exception) {
                 // The engine may already be down; the DOWN callback reconciles state.
             }

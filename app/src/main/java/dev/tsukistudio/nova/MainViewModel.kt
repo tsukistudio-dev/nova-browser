@@ -110,6 +110,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun connectVpnGateServer(server: VpnServer, mode: RoutingMode) {
+        val config = server.openVpnConfigBase64 ?: return
+        ConnectionManager.connectOpenVpn(
+            getApplication(), server.hostName, server.countryShort, config, mode
+        )
+    }
+
     fun connectSavedWgProfile(profile: WgProfileEntity, mode: RoutingMode) {
         val text = runCatching { CredentialVault.decrypt(profile.configEnc) }.getOrNull() ?: return
         ConnectionManager.connectWireGuard(

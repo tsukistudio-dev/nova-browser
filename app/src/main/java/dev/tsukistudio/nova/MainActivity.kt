@@ -201,7 +201,7 @@ fun NovaRoot(vm: MainViewModel = viewModel()) {
             }
             composable(Routes.SERVERS) {
                 val cc = nav.previousBackStackEntry?.savedStateHandle?.get<String>("country")
-                ServersScreen(vm = vm, countryShort = cc, onBack = { nav.popBackStack() })
+                ServersScreen(vm = vm, countryShort = cc, ensureConsent = ensureConsent, onBack = { nav.popBackStack() })
             }
             composable(Routes.IMPORT) {
                 ImportScreen(vm = vm, ensureConsent = ensureConsent, onConnected = {

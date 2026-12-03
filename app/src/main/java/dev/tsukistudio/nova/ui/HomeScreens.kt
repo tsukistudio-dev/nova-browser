@@ -278,9 +278,9 @@ fun CountriesScreen(vm: MainViewModel, onCountry: (String) -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ServersScreen(vm: MainViewModel, countryShort: String?, onBack: () -> Unit) {
+fun ServersScreen(vm: MainViewModel, countryShort: String?, ensureConsent: (() -> Unit) -> Unit, onBack: () -> Unit) {
     val serversState by vm.servers.collectAsStateWithLifecycle()
-    var showOpenVpnNote by remember { mutableStateOf(false) }
+    val mode by vm.routingMode.collectAsStateWithLifecycle()
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -290,15 +290,6 @@ fun ServersScreen(vm: MainViewModel, countryShort: String?, onBack: () -> Unit) 
             Text(
                 countryShort?.let { "${countryFlag(it)} $it" } ?: "",
                 style = MaterialTheme.typography.titleLarge
-            )
-        }
-        Spacer(Modifier.height(8.dp))
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                stringResource(R.string.openvpn_pending),
-                modifier = Modifier.padding(12.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary
             )
         }
         Spacer(Modifier.height(8.dp))
@@ -312,7 +303,7 @@ fun ServersScreen(vm: MainViewModel, countryShort: String?, onBack: () -> Unit) 
                 } else {
                     OutlinedButton(onClick = {
                         vm.selectServer(servers.first())
-                        showOpenVpnNote = true
+                        ensureConsent { vm.connectVpnGateServer(servers.first(), mode) }
                     }, modifier = Modifier.fillMaxWidth()) {
                         Text("Fastest: ${servers.first().hostName} (${formatSpeed(servers.first().speedBps)})")
                     }
@@ -336,9 +327,9 @@ fun ServersScreen(vm: MainViewModel, countryShort: String?, onBack: () -> Unit) 
                                         selected = false,
                                         onClick = {
                                             vm.selectServer(server)
-                                            showOpenVpnNote = true
+                                            ensureConsent { vm.connectVpnGateServer(server, mode) }
                                         },
-                                        label = { Text("OpenVPN (0.2)") }
+                                        label = { Text(stringResource(R.string.servers_connect)) }
                                     )
                                 }
                             }
@@ -353,14 +344,5 @@ fun ServersScreen(vm: MainViewModel, countryShort: String?, onBack: () -> Unit) 
         }
     }
 
-    if (showOpenVpnNote) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { showOpenVpnNote = false },
-            confirmButton = {
-                Button(onClick = { showOpenVpnNote = false }) { Text(stringResource(R.string.cancel)) }
-            },
-            title = { Text(stringResource(R.string.openvpn_pending_title)) },
-            text = { Text(stringResource(R.string.openvpn_pending)) }
-        )
-    }
+
 }
