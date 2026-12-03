@@ -61,6 +61,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":icsopenvpn"))
     val composeBom = platform("androidx.compose:compose-bom:2026.11.01")
     implementation(composeBom)
 

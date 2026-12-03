@@ -15,3 +15,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "nova-browser"
 include(":app")
+include(":icsopenvpn")
+project(":icsopenvpn").projectDir = file("ics-openvpn/main")

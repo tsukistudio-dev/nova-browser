@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - uses: actions/setup-java@v4
         with:
@@ -25,6 +27,10 @@ jobs:
       # compileSdk { release(37) { minorApiLevel = 2 } } resolves to this platform.
       - name: Install Android SDK platform 37.2
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --channel=2 "platforms;android-37.2" "build-tools;37.0.0"
+
+      # ics-openvpn native build (OpenVPN2, cmake)
+      - name: Install NDK + CMake
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;30.0.14904198" "cmake;3.22.1"
 
       - name: Build APKs (per-ABI splits)
         run: ./gradlew :app:assembleDebug :app:assembleRelease --stacktrace
