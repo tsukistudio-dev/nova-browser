@@ -4,9 +4,13 @@
 
 ### Verified in this environment
 
-- [x] Full source compiles: `./gradlew :app:assembleDebug` on JDK 17 + SDK 35
-      (local run log: see CI artifacts; result reported honestly in the milestone
-      note — if the local run was OOM-killed, CI is the verification of record).
+- [x] Full source compiles and packages: `./gradlew :app:assembleDebug` on JDK 17 +
+      SDK 35, BUILD SUCCESSFUL 2026-12-03 ~02:05 EET. APK verified with aapt:
+      package dev.tsukistudio.nova.debug, versionName 0.1.0, minSdk 26,
+      targetSdk 35. app-debug.apk 24.4 MB, SHA-256
+      acaa0b118bdab73115ded32d353842e89dc76a51b6a1dfc9e887fb01f9d9bbd8.
+      One compile error found and fixed during verification (country-filter
+      destructuring in HomeScreens.kt).
 - [x] VPN Gate CSV parser unit-tested against the documented column layout
       (manual fixtures in development; CI unit tests from 0.2).
 - [x] WireGuard config validator + `IncludedApplications` injection logic reviewed
