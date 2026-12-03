@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   vpn-app:
-    name: Nova VPN module (APK)
+    name: Nova Browser (APK + AAB)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,21 +26,23 @@ jobs:
       - name: Install Android SDK platform 37.2
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --channel=2 "platforms;android-37.2" "build-tools;37.0.0"
 
-      - name: Build APKs
-        run: ./gradlew :app:assembleDebug :app:assembleRelease --stacktrace
+      - name: Build APKs + AAB
+        run: ./gradlew :app:assembleDebug :app:assembleRelease :app:bundleRelease --stacktrace
 
       - name: Checksums
         run: |
           cd app/build/outputs/apk
-          find . -name '*.apk' -exec sha256sum {} \; | tee $GITHUB_WORKSPACE/vpn-APK-SHA256.txt
+          find . -name '*.apk' -exec sha256sum {} \; | tee $GITHUB_WORKSPACE/nova-SHA256.txt
+          cd ../bundle/release && sha256sum *.aab | tee -a $GITHUB_WORKSPACE/nova-SHA256.txt
 
       - uses: actions/upload-artifact@v4
         with:
-          name: nova-vpn-apks
+          name: nova-browser-build
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/release/*.apk
-            vpn-APK-SHA256.txt
+            app/build/outputs/bundle/release/*.aab
+            nova-SHA256.txt
           retention-days: 30
 
       - name: Upload to release
@@ -50,4 +52,5 @@ jobs:
           files: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/release/*.apk
-            vpn-APK-SHA256.txt
+            app/build/outputs/bundle/release/*.aab
+            nova-SHA256.txt
