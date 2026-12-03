@@ -32,19 +32,38 @@ jobs:
       - name: Build release AAB
         run: ./gradlew :app:bundleRelease -Pnova.disableSplits=true --stacktrace
 
+      - name: Sign release APKs
+        env:
+          NOVA_KEYSTORE_BASE64: ${{ secrets.NOVA_KEYSTORE_BASE64 }}
+          NOVA_KEYSTORE_PASSWORD: ${{ secrets.NOVA_KEYSTORE_PASSWORD }}
+          NOVA_KEY_ALIAS: ${{ secrets.NOVA_KEY_ALIAS }}
+        run: |
+          set -e
+          echo "$NOVA_KEYSTORE_BASE64" | base64 -d > /tmp/nova.keystore
+          chmod 600 /tmp/nova.keystore
+          mkdir -p dist
+          for apk in app/build/outputs/apk/release/*-release-unsigned.apk; do
+            name=$(basename "$apk" | sed 's/-release-unsigned/-release/')
+            cp "$apk" "dist/$name"
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign --ks /tmp/nova.keystore --ks-key-alias "$NOVA_KEY_ALIAS" --ks-pass env:NOVA_KEYSTORE_PASSWORD "dist/$name"
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "dist/$name" | head -2
+          done
+          cp app/build/outputs/bundle/release/*.aab dist/
+          rm -f /tmp/nova.keystore
+
       - name: Checksums
         run: |
           cd app/build/outputs/apk
           find . -name '*.apk' -exec sha256sum {} \; | tee $GITHUB_WORKSPACE/nova-SHA256.txt
-          cd ../bundle/release && sha256sum *.aab | tee -a $GITHUB_WORKSPACE/nova-SHA256.txt
+          cd $GITHUB_WORKSPACE/dist && sha256sum *.apk *.aab | tee -a $GITHUB_WORKSPACE/nova-SHA256.txt
 
       - uses: actions/upload-artifact@v4
         with:
           name: nova-browser-build
           path: |
             app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/release/*.apk
-            app/build/outputs/bundle/release/*.aab
+            dist/*.apk
+            dist/*.aab
             nova-SHA256.txt
           retention-days: 30
 
@@ -54,6 +73,6 @@ jobs:
         with:
           files: |
             app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/release/*.apk
-            app/build/outputs/bundle/release/*.aab
+            dist/*.apk
+            dist/*.aab
             nova-SHA256.txt
