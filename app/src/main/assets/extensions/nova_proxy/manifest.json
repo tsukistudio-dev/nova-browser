@@ -1,0 +1,14 @@
+{
+  "manifest_version": 2,
+  "name": "Nova Proxy",
+  "version": "1.0.0",
+  "description": "Nova Browser built-in proxy controller. Routes browser traffic through a user-configured HTTP/HTTPS/SOCKS5 proxy.",
+  "permissions": ["proxy", "storage", "webRequest", "webRequestBlocking", "<all_urls>"],
+  "background": { "scripts": ["background.js"] },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "nova-proxy@tsukistudio.dev",
+      "strict_min_version": "160.0"
+    }
+  }
+}

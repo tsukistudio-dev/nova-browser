@@ -47,6 +47,7 @@ import dev.tsukistudio.nova.ui.SettingsScreen
 import dev.tsukistudio.nova.browser.BrowserIntents
 import dev.tsukistudio.nova.browser.BrowserScreen
 import dev.tsukistudio.nova.browser.BrowserViewModel
+import dev.tsukistudio.nova.browser.ExtensionsScreen
 import dev.tsukistudio.nova.vpn.ConnectionManager
 
 object Routes {
@@ -59,6 +60,7 @@ object Routes {
     const val IPINFO = "ipinfo"
     const val SETTINGS = "settings"
     const val ABOUT = "about"
+    const val EXTENSIONS = "extensions"
 }
 
 class MainActivity : ComponentActivity() {
@@ -166,7 +168,8 @@ fun NovaRoot(vm: MainViewModel = viewModel()) {
                     vpnVm = vm,
                     onOpenVpn = { nav.navigate(Routes.HOME) },
                     onSettings = { nav.navigate(Routes.SETTINGS) },
-                    onAbout = { nav.navigate(Routes.ABOUT) }
+                    onAbout = { nav.navigate(Routes.ABOUT) },
+                    onExtensions = { nav.navigate(Routes.EXTENSIONS) }
                 )
             }
             composable(Routes.HOME) {
@@ -201,6 +204,7 @@ fun NovaRoot(vm: MainViewModel = viewModel()) {
             composable(Routes.IPINFO) { IpInfoScreen(vm = vm) }
             composable(Routes.SETTINGS) { SettingsScreen(vm = vm, onBack = { nav.popBackStack() }) }
             composable(Routes.ABOUT) { AboutScreen(onBack = { nav.popBackStack() }) }
+            composable(Routes.EXTENSIONS) { ExtensionsScreen(onBack = { nav.popBackStack() }) }
         }
     }
 }

@@ -115,4 +115,15 @@
     <string name="password">كلمة السر</string>
     <string name="by_tsuki">من Tsuki Studio</string>
     <string name="start_hint">دوّر أو اكتب عنوان فوق. أدوات الـ VPN والبروكسي في شريط الأدوات.</string>
+    <string name="extensions">الإضافات</string>
+    <string name="extensions_installed">المثبّتة</string>
+    <string name="extensions_recommended">مقترحة</string>
+    <string name="extensions_disclaimer">Nova بيدعم مجموعة مختارة من إضافات فايرفوكس المتحقق منها على أندرويد. مش بنعلن توافق مع أي إضافة فايرفوكس أو كروم.</string>
+    <string name="install">تثبيت</string>
+    <string name="uninstall">إزالة</string>
+    <string name="installed">مثبّتة</string>
+    <string name="built_in">مدمجة</string>
+    <string name="extension_error">عملية الإضافة فشلت: %1$s</string>
+    <string name="apply_browser">للمتصفح</string>
+    <string name="browser_proxy_active">بروكسي المتصفح شغال: %1$s</string>
 </resources>

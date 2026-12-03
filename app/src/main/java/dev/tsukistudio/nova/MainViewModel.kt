@@ -8,6 +8,7 @@ import dev.tsukistudio.nova.data.CredentialVault
 import dev.tsukistudio.nova.data.IpInfo
 import dev.tsukistudio.nova.data.NovaDb
 import dev.tsukistudio.nova.data.ProxyProfileEntity
+import dev.tsukistudio.nova.data.ProxyProtocol
 import dev.tsukistudio.nova.data.RoutingMode
 import dev.tsukistudio.nova.data.Settings
 import dev.tsukistudio.nova.data.VpnGate
@@ -139,6 +140,26 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 )
             )
         }
+    }
+
+    /** Apply a saved proxy profile to browser traffic via the bundled Nova Proxy extension. */
+    fun applyProxyToBrowser(p: ProxyProfileEntity) {
+        val pass = p.passwordEnc?.let { runCatching { CredentialVault.decrypt(it) }.getOrNull() }
+        val type = when (p.protocol) {
+            ProxyProtocol.HTTP.name -> "http"
+            ProxyProtocol.HTTPS.name -> "https"
+            else -> "socks"
+        }
+        dev.tsukistudio.nova.browser.ExtensionsController.setBrowserProxy(
+            type = type, host = p.host, port = p.port,
+            user = p.username, pass = pass, label = p.name
+        )
+    }
+
+    fun clearBrowserProxy() {
+        dev.tsukistudio.nova.browser.ExtensionsController.setBrowserProxy(
+            type = null, host = null, port = 0, user = null, pass = null, label = null
+        )
     }
 
     fun deleteProxy(p: ProxyProfileEntity) {

@@ -115,4 +115,15 @@
     <string name="password">Password</string>
     <string name="by_tsuki">by Tsuki Studio</string>
     <string name="start_hint">Search or type an address above. Your VPN and proxy controls are in the toolbar.</string>
+    <string name="extensions">Extensions</string>
+    <string name="extensions_installed">Installed</string>
+    <string name="extensions_recommended">Recommended</string>
+    <string name="extensions_disclaimer">Nova supports a curated set of Firefox extensions verified for Android. Compatibility with arbitrary Firefox or Chrome extensions is not claimed.</string>
+    <string name="install">Install</string>
+    <string name="uninstall">Uninstall</string>
+    <string name="installed">Installed</string>
+    <string name="built_in">built-in</string>
+    <string name="extension_error">Extension action failed: %1$s</string>
+    <string name="apply_browser">Browser</string>
+    <string name="browser_proxy_active">Browser proxy active: %1$s</string>
 </resources>

@@ -52,6 +52,7 @@ class BrowserViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         ensureTab()
+        ExtensionsController.init(BrowserCore.runtime(app))
     }
 
     val selected: NovaTab? get() = tabs.getOrNull(selectedIndex)

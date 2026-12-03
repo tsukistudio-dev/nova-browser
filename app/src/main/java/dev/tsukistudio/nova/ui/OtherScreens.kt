@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -192,6 +193,23 @@ fun ProxyScreen(vm: MainViewModel) {
             Text(stringResource(R.string.nav_proxy), style = MaterialTheme.typography.titleLarge)
             IconButton(onClick = { showAdd = true }) { Icon(Icons.Default.Add, null) }
         }
+        dev.tsukistudio.nova.browser.ExtensionsController.activeProxyLabel?.let { label ->
+            Card(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(12.dp)
+                ) {
+                    Text(
+                        stringResource(R.string.browser_proxy_active, label),
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    TextButton(onClick = { vm.clearBrowserProxy() }) {
+                        Text(stringResource(R.string.stop))
+                    }
+                }
+            }
+        }
         Card(modifier = Modifier.fillMaxWidth()) {
             Text(
                 stringResource(R.string.proxy_note),
@@ -230,6 +248,9 @@ fun ProxyScreen(vm: MainViewModel) {
                                 )
                             }
                         }) { Text(stringResource(R.string.test)) }
+                        TextButton(onClick = { vm.applyProxyToBrowser(p) }) {
+                            Text(stringResource(R.string.apply_browser))
+                        }
                         IconButton(onClick = { vm.deleteProxy(p) }) {
                             Icon(Icons.Default.Delete, null)
                         }

@@ -63,7 +63,8 @@ fun BrowserScreen(
     vpnVm: MainViewModel,
     onOpenVpn: () -> Unit,
     onSettings: () -> Unit,
-    onAbout: () -> Unit
+    onAbout: () -> Unit,
+    onExtensions: () -> Unit
 ) {
     val tab = vm.selected
     val vpnState by vpnVm.connection.collectAsState()
@@ -95,7 +96,7 @@ fun BrowserScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         if (tab?.fullscreen != true) {
-            BrowserToolbar(vm, vpnConnected = vpnState.status == ConnectionStatus.CONNECTED, onOpenVpn, onSettings, onAbout)
+            BrowserToolbar(vm, vpnConnected = vpnState.status == ConnectionStatus.CONNECTED, onOpenVpn, onSettings, onAbout, onExtensions)
         }
         if (tab?.loading == true && tab.fullscreen != true) {
             LinearProgressIndicator(
@@ -135,7 +136,8 @@ private fun BrowserToolbar(
     vpnConnected: Boolean,
     onOpenVpn: () -> Unit,
     onSettings: () -> Unit,
-    onAbout: () -> Unit
+    onAbout: () -> Unit,
+    onExtensions: () -> Unit
 ) {
     val tab = vm.selected ?: return
     var urlText by remember(tab.id) { mutableStateOf(tab.url) }
@@ -211,6 +213,10 @@ private fun BrowserToolbar(
                         text = { Text(stringResource(R.string.desktop_site)) },
                         leadingIcon = { if (tab.desktopMode) Icon(Icons.Default.Check, null) },
                         onClick = { vm.showMenu = false; vm.toggleDesktop() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.extensions)) },
+                        onClick = { vm.showMenu = false; onExtensions() }
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.vpn_and_proxy)) },
