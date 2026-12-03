@@ -1,0 +1,48 @@
+name: security-update-check
+
+on:
+  schedule:
+    - cron: '17 4 * * 1'   # weekly, Monday 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare pinned GeckoView with latest release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          pinned=$(grep -oP 'geckoview:\K[0-9]+\.[0-9]+\.[0-9]+' app/build.gradle.kts | head -1)
+          latest=$(curl -s https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview/maven-metadata.xml \
+            | grep -oP '<version>\K[0-9]+\.[0-9]+\.[0-9]+(?=</version>)' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
+          pinned_major=$(echo "$pinned" | cut -d. -f1)
+          latest_major=$(echo "$latest" | cut -d. -f1)
+          echo "pinned=$pinned latest=$latest"
+          if [ "$pinned" = "$latest" ]; then
+            echo "Up to date."
+            exit 0
+          fi
+          title="GeckoView update available: $pinned -> $latest"
+          existing=$(gh issue list --search "$title in:title" --state open --json number --jq '.[0].number' || true)
+          if [ -n "$existing" ]; then
+            echo "Issue #$existing already open."
+            exit 0
+          fi
+          if [ "$pinned_major" != "$latest_major" ]; then
+            sev="MAJOR version bump — review GeckoView changelog and API changes before bumping; compileSdk minor API may need a bump too."
+          else
+            sev="Minor/nightly build bump — likely security fixes."
+          fi
+          gh issue create --title "$title" --body "Pinned: \`$pinned\` in app/build.gradle.kts
+Latest on Mozilla Maven: \`$latest\`
+
+$sev
+
+Steps: bump the version in app/build.gradle.kts, let CI build, verify the release APK, then close this issue. See docs/SECURITY-UPDATES.md."
